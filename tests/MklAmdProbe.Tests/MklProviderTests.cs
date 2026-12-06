@@ -6,6 +6,7 @@ using Xunit;
 
 namespace MklAmdProbe.Tests;
 
+[Collection(ProviderCollection.Name)]
 public class MklProviderTests
 {
     [Fact]
