@@ -43,5 +43,5 @@ jobs:
           name: mkl-amd-ci-artifacts
           if-no-files-found: ignore
           path: |
-            tests/MklAmdProbe.Tests/bin/**/TestResults/*.trx
+            TestResults/*.trx
             reports/ci-benchmark.txt
