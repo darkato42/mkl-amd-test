@@ -22,7 +22,7 @@ Validation project for MathNet native-provider performance on an AMD Windows hos
 
 - .NET 10 (LTS)
 - `BenchmarkDotNet` 0.15.8
-- `xunit.v3` 4.0.4
+- `xunit.v3` 4.0.4 on Microsoft.Testing.Platform (opted in via `global.json`)
 - `MathNet.Numerics` 5.0.0
 - `MathNet.Numerics.MKL.Win-x64` 3.0.0
 - `MathNet.Numerics.Providers.OpenBLAS` 5.0.0
@@ -32,7 +32,7 @@ Validation project for MathNet native-provider performance on an AMD Windows hos
 ## Run tests
 
 ```bash
-dotnet test --runtime win-x64 -v minimal --logger "trx;LogFileName=amd-mkl-tests.trx"
+dotnet test --project tests/MklAmdProbe.Tests --runtime win-x64 --report-xunit-trx --report-xunit-trx-filename amd-mkl-tests.trx
 ```
 
 ## Run benchmarks (BenchmarkDotNet)
