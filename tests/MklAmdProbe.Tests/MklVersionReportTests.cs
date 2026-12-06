@@ -12,6 +12,7 @@ namespace MklAmdProbe.Tests;
 /// MathNet.Numerics.MKL.Win-x64 ships its own MKL binaries, so a oneMKL install on the host
 /// is not necessarily what runs. Output appears in the test log and the .trx file.
 /// </summary>
+[Collection(ProviderCollection.Name)]
 public class MklVersionReportTests(ITestOutputHelper output)
 {
     [Fact]
