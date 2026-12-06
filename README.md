@@ -79,7 +79,7 @@ Source: `reports/benchmarkdotnet/MklAmdBench.LinearAlgebraProviderBenchmarks-rep
 
 ## AMD support notes
 
-Runtime verification on this host confirms MKL works on AMD CPU in practice. For caveats and version policy, see:
+Runtime verification confirms MKL works on AMD CPUs in practice. Note that Math.NET loads the MKL bundled in `MathNet.Numerics.MKL.Win-x64` (MKL 2022.0), not a oneMKL installed on the host; CI prints the loaded build in the "Show loaded MKL build" step. For caveats and version policy, see:
 
 - `reports/amd-support-analysis.md`
 

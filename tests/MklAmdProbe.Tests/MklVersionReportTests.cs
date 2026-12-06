@@ -26,7 +26,8 @@ public class MklVersionReportTests(ITestOutputHelper output)
 
         var mklModules = Process.GetCurrentProcess().Modules
             .Cast<ProcessModule>()
-            .Where(m => m.ModuleName.Contains("mkl", StringComparison.OrdinalIgnoreCase))
+            .Where(m => m.ModuleName.Contains("mkl", StringComparison.OrdinalIgnoreCase)
+                        && !m.ModuleName.StartsWith("MklAmdProbe", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         foreach (var m in mklModules)
