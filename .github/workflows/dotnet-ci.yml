@@ -33,8 +33,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          [xml]$trx = Get-Content (Get-ChildItem TestResults/*.trx | Select-Object -First 1)
-          $trx.TestRun.Results.UnitTestResult | Where-Object { $_.testName -like '*Reports_LoadedMklBuild*' } | ForEach-Object { $_.Output.StdOut }
+          Get-ChildItem TestResults/*.trx | Select-String -Pattern 'Provider:|Processor:|Module:' | ForEach-Object { $_.Line.Trim() }
 
       - name: Run benchmark (win-x64)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_benchmark }}
