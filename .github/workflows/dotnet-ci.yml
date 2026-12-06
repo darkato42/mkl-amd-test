@@ -29,6 +29,13 @@ jobs:
       - name: Run xUnit tests (win-x64)
         run: dotnet test --project tests/MklAmdProbe.Tests/MklAmdProbe.Tests.csproj --runtime win-x64 -c Release --report-xunit-trx --report-xunit-trx-filename ci-tests.trx --show-live-output on
 
+      - name: Show loaded MKL build
+        if: always()
+        shell: pwsh
+        run: |
+          [xml]$trx = Get-Content (Get-ChildItem TestResults/*.trx | Select-Object -First 1)
+          $trx.TestRun.Results.UnitTestResult | Where-Object { $_.testName -like '*Reports_LoadedMklBuild*' } | ForEach-Object { $_.Output.StdOut }
+
       - name: Run benchmark (win-x64)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_benchmark }}
         shell: pwsh
