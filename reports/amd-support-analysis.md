@@ -2,7 +2,7 @@
 
 ## Environment verified
 
-- Host: `192.168.77.113` (Windows 11)
+- Host: AMD test VM (Windows 11)
 - CPU: `AMD Ryzen 7 7840HS` (`AuthenticAMD`)
 - .NET SDK: `8.0.424`
 - Benchmark harness: `BenchmarkDotNet 0.14.0` (ShortRun profile)

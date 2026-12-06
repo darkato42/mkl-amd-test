@@ -23,9 +23,8 @@ public class ProviderBenchConfig : ManualConfig
 {
     public ProviderBenchConfig()
     {
-        AddJob(Job.ShortRun
-            .WithRuntime(BenchmarkDotNet.Environments.CoreRuntime.Core80)
-            .WithId("ShortRun-Net80"));
+        // Runs on the host runtime (net10.0, from the project's TargetFramework).
+        AddJob(Job.ShortRun.WithId("ShortRun"));
 
         AddColumn(TargetMethodColumn.Method, StatisticColumn.Mean, StatisticColumn.Min, StatisticColumn.Max, StatisticColumn.StdDev);
         AddExporter(MarkdownExporter.GitHub);

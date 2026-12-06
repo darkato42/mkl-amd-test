@@ -4,9 +4,9 @@ Validation project for MathNet native-provider performance on an AMD Windows hos
 
 ## What this repo contains
 
-- `tests/MklAmdProbe.Tests`: xUnit smoke tests
-  - verifies MKL provider can load
-  - checks matrix multiply correctness
+- `tests/MklAmdProbe.Tests`: xUnit v3 smoke tests
+  - verifies the MKL and OpenBLAS providers can load, and that Managed is available as a fallback
+  - checks matrix multiply correctness on each native provider
 - `bench/MklAmdBench`: **BenchmarkDotNet** benchmark app
   - compares Managed vs MKL vs OpenBLAS
   - workloads: GEMM multiply, LU solve, QR solve, Cholesky factorization
@@ -16,11 +16,13 @@ Validation project for MathNet native-provider performance on an AMD Windows hos
 
 - OS: Windows 11
 - CPU: AMD Ryzen 7 7840HS (AuthenticAMD)
-- Runtime: .NET 8 SDK
+- Runtime: .NET 10 SDK (the captured reports below were produced on .NET 8)
 
 ## Dependencies
 
-- `BenchmarkDotNet` 0.14.0
+- .NET 10 (LTS)
+- `BenchmarkDotNet` 0.15.8
+- `xunit.v3` 4.0.4
 - `MathNet.Numerics` 5.0.0
 - `MathNet.Numerics.MKL.Win-x64` 3.0.0
 - `MathNet.Numerics.Providers.OpenBLAS` 5.0.0
@@ -43,7 +45,11 @@ dotnet run -c Release -r win-x64
 BenchmarkDotNet artifacts are generated under:
 - `bench/MklAmdBench/BenchmarkDotNet.Artifacts/results/`
 
-## Latest BenchmarkDotNet summary (ShortRun)
+## CI
+
+`.github/workflows/dotnet-ci.yml` runs the tests on every push and pull request. GitHub's Windows runners are not AMD-specific and timings there are noisy, so the benchmark only runs when the workflow is started by hand with **run_benchmark** ticked. Dependabot keeps NuGet packages and Actions up to date.
+
+## Latest BenchmarkDotNet summary (ShortRun, captured on .NET 8 / BenchmarkDotNet 0.14.0)
 
 Source: `reports/benchmarkdotnet/MklAmdBench.LinearAlgebraProviderBenchmarks-report-github.md`
 
@@ -76,3 +82,7 @@ Source: `reports/benchmarkdotnet/MklAmdBench.LinearAlgebraProviderBenchmarks-rep
 Runtime verification on this host confirms MKL works on AMD CPU in practice. For caveats and version policy, see:
 
 - `reports/amd-support-analysis.md`
+
+## License
+
+[MIT](LICENSE)
