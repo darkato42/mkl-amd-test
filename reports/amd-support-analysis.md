@@ -2,7 +2,7 @@
 
 ## Environment verified
 
-- Host: `192.168.77.113` (Windows 11)
+- Host: AMD test VM (Windows 11)
 - CPU: `AMD Ryzen 7 7840HS` (`AuthenticAMD`)
 - .NET SDK: `8.0.424`
 - Benchmark harness: `BenchmarkDotNet 0.14.0` (ShortRun profile)
@@ -11,7 +11,8 @@
   - `MathNet.Numerics.MKL.Win-x64` `3.0.0`
   - `MathNet.Numerics.Providers.OpenBLAS` `5.0.0`
   - `MathNet.Numerics.OpenBLAS.Win` `0.3.0-beta1`
-- oneMKL installed on host: `Intel.oneMKL 2026.1.0`
+- oneMKL installed on host: `Intel.oneMKL 2026.1.0` (**not used by Math.NET**, see below)
+- MKL actually loaded: the copy bundled in `MathNet.Numerics.MKL.Win-x64 3.0.0` (`libMathNetNumericsMKL.dll`, reported as `Intel MKL (x64; revision 15; MKL 2022.0)`)
 - VC++ runtime installed: `Microsoft.VCRedist.2015+.x64 14.51.36247.0`
 
 ## BenchmarkDotNet results (Managed vs MKL vs OpenBLAS)
@@ -65,7 +66,9 @@ Stable-package test:
 
 - Intel release notes explicitly mention AMD hardware behavior in certain versions.
 - oneMKL 2024 release notes document an AMD-on-Windows issue and note fix availability starting from oneMKL 2025.0.1.
-- This environment uses oneMKL 2026.1.0 and passes runtime validation.
+- Math.NET loads its own bundled MKL (`libMathNetNumericsMKL.dll` from the NuGet package, built on MKL 2022.0), not the oneMKL install on the host. The test `MklVersionReportTests.Reports_LoadedMklBuild` logs the loaded module path and version, and CI prints it.
+- CI on 2026-12-06 (GitHub `windows-latest`, `AMD64 Family 25 Model 1`, AuthenticAMD, i.e. a Zen 3 EPYC) loaded `Intel MKL (x64; revision 15; MKL 2022.0)` from the package folder and passed the correctness tests.
+- So the passing results in this repo validate **MKL 2022.0 as bundled by Math.NET**, on Zen 3 (CI) and Zen 4 (Ryzen 7 7840HS). They say nothing about oneMKL 2025.x/2026.x, and the oneMKL 2025.0.1 fix above is not exercised by this stack.
 
 ### Not provided as a strict public matrix
 
@@ -74,7 +77,7 @@ Stable-package test:
 
 ## Recommended operational policy for AMD fleets
 
-1. Pin oneMKL to a known-good version (>=2025.0.1 on Windows).
+1. Pin the Math.NET MKL package version (currently `MathNet.Numerics.MKL.Win-x64 3.0.0`, bundling MKL 2022.0) and record the loaded MKL build in CI, as this repo now does. Installing a newer oneMKL on the host does not change what Math.NET uses. Using oneMKL >= 2025.0.1 would mean building or sourcing a newer native provider.
 2. Keep provider-load smoke tests in CI for MKL and fallback providers.
 3. Run BenchmarkDotNet baselines per hardware family before production rollout.
 4. Keep OpenBLAS fallback path available, but use a package/version combination that actually loads in your target stack.

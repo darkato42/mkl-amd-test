@@ -5,35 +5,49 @@ on:
     branches: ["main"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_benchmark:
+        description: "Also run the BenchmarkDotNet suite (slow; GitHub runners are not AMD-specific)"
+        type: boolean
+        default: false
 
 jobs:
-  test-and-bench:
+  test:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup .NET 8
-        uses: actions/setup-dotnet@v4
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
 
       - name: Restore solution
         run: dotnet restore MklAmdTest.sln
 
       - name: Run xUnit tests (win-x64)
-        run: dotnet test tests/MklAmdProbe.Tests/MklAmdProbe.Tests.csproj --runtime win-x64 -c Release -v minimal --logger "trx;LogFileName=ci-tests.trx"
+        run: dotnet test --project tests/MklAmdProbe.Tests/MklAmdProbe.Tests.csproj --runtime win-x64 -c Release --report-xunit-trx --report-xunit-trx-filename ci-tests.trx --show-live-output on
+
+      - name: Show loaded MKL build
+        if: always()
+        shell: pwsh
+        run: |
+          Get-ChildItem TestResults/*.trx | Select-String -Pattern 'Provider:|Processor:|Module:' | ForEach-Object { $_.Line.Trim() }
 
       - name: Run benchmark (win-x64)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_benchmark }}
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path reports | Out-Null
           dotnet run --project bench/MklAmdBench/MklAmdBench.csproj -c Release -r win-x64 | Tee-Object -FilePath reports/ci-benchmark.txt
 
       - name: Upload test + benchmark artifacts
-        uses: actions/upload-artifact@v4
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: mkl-amd-ci-artifacts
+          if-no-files-found: ignore
           path: |
-            tests/MklAmdProbe.Tests/TestResults/*.trx
+            TestResults/*.trx
             reports/ci-benchmark.txt
